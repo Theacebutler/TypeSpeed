@@ -1,44 +1,59 @@
 import { useState } from "react"
 
-
+interface Letter {
+  char: string | undefined,
+  style: string,
+  index: number
+}
 export default function TextBox() {
-  const startText = "default text for start"
-  const [buff, setBuff] = useState("")
+  const startText = "bob the fox jumped over the wall"
   const [refText, setReftext] = useState(startText)
-  const [text, setText] = useState("")
+  const [text, setText] = useState<Letter[]>([])
+  const [status, setStatus] = useState("")
 
-  const textBox = document.getElementById("_user-text")
 
-  const handelInput = (inp: string) => {
+  const handleInput = (inp: string) => {
+    const inpLen = inp.length
+    // A. check if the letter matches the letter in the start text
+    inp[inpLen] === startText[inpLen] ? setStatus("text-green-500") : setStatus("text-red-500")
+    // B. add the new letter to the "text" list
+    // handle a backspace
+    if (inpLen < text.length) {
+      setText(prevList => prevList.filter((_, index) => index !== inpLen))
+    } else {
+      const newLetter: Letter = {
+        char: inp[inpLen],
+        style: status,
+        index: inpLen,
+      }
+      setText([...text, newLetter])
+    }
     // the text is what the user already wrote
-    const left = refText.slice(1)
-    setReftext(left)
-    setText(inp)
+    // C. remove the letter from the ref text
+    // the refText is what the user has left to write
+    setReftext(startText.slice(inpLen))
   }
 
 
   return (
-    <div className="">
+    <div className="w-52">
       <h3 className="font-bold">Check your typing speed</h3>
 
       <span>
-        {/* // the refText is what the user has left to write */}
         {`Ref Text: ${refText}`}
       </span>
-      <br />
+
       <input id="_user-text"
-        className="text-black-500/75 border-black border-2"
+        className={`text-black`}
         onChange={(e) => {
-          handelInput(e.target.value)
+          handleInput(e.target.value)
         }}
       >
       </input>
-      <br />
-      <span>
-        {`User input: ${text}`}
-      </span>
 
+      <div className="border-2 border-black min-h-9.5 mt-1.5" id="_user-text">
 
+      </div>
     </div >
   )
 }
