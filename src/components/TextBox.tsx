@@ -1,70 +1,104 @@
-import { useEffect, useState, } from "react"
+import { useState, useEffect } from "react"
+
 
 interface Letter {
-  char: string | undefined,
-  style: boolean
+  char: string | null,
+  isCorrectChar: boolean | null
   index: number
 }
-export default function TextBox() {
-  const startText = "bob the fox jumped over the wall"
-  const [refText, setReftext] = useState(startText)
-  const [text, setText] = useState<Letter[]>([])
 
-  const handleInput = (inp: string) => {
-    const textLen = text.length
-    // handle a backspace
-    if (inp === "Backspace") {
-      // setText(prevList => prevList.filter((_, index) => index !== textLen -1))
-      console.log("backspace")
-      return 0
-    } else if (!/^[a-zA-Z ]$/.test(inp)) {
-      return 0
-    }
-    // A. check if the letter matches the letter in the start text
-    const corr = inp === startText[textLen - 1]
-    // B. add the new letter to the "text" list
-    const newLetter: Letter = {
-      char: inp,
-      style: corr,
-      index: textLen,
-    }
-    setText([...text, newLetter])
-    // the text is what the user already wrote
-    // C. remove the letter from the ref text
-    // the refText is what the user has left to write
-    setReftext(startText.slice(textLen))
+const startText = "bob the fox jumped over the wall"
+let statrtStringAsList = startText.split("").map((char, index) => {
+  const statrtStringAsListItem: Letter = {
+    char,
+    isCorrectChar: null,
+    index
+  }
+  return statrtStringAsListItem
+})
+
+
+export default function TextBox() {
+
+  const [text, setText] = useState<Letter[]>(statrtStringAsList)
+  const [charCount, setCharCount] = useState<number>(0)
+  const [isDone, setIsDone] = useState(false)
+  const [speed, setSpeed] = useState(0)
+
+  function getSpeed() {
+    const speed = performance.measure("typing speed", "start", "end").duration
+    setSpeed(speed)
+    performance.clearMarks()
+    performance.clearMeasures()
   }
 
-  // useEffect(() => {
-  document.addEventListener("keydown", (e) => {
-    handleInput(e.key)
+  function handleInput(e: React.FormEvent) {
+    const index = e.currentTarget.textContent.length - 1
+    index === 0 && performance.mark("start")
+    // this counts all the chars including backspaces and deleting letters, this might be changed
+    setCharCount(charCount + 1)
+    // return when the user finish's the full text
+    if (index === startText.length) {
+      performance.mark("end")
+      setIsDone(true)
+      getSpeed()
+      return
+    } else if (index > startText.length) return
+    const char = (e.nativeEvent as InputEvent).data
 
+    // handle backspace - as of now if the user hits a backspace it registers as a backspace and gos one back in the index,
+    // but id dose not change the letter
+
+    const letter: Letter = {
+      char,
+      // mark the chars as correct or not
+      isCorrectChar: char === startText[index],
+      index
+    }
+
+    setText(
+      chars => chars.map((singelChar: Letter) => {
+        return singelChar.index === index ? letter : singelChar
+      })
+    )
+  }
+
+  const str = text.map((obj: Letter) => {
+    return (
+      // mark the chars as correct or not
+      // ERROR: find a better key and see why only the number 32 (the length of the start text) is throwing an error
+      <span key={obj.index}
+        className={obj.isCorrectChar !== null ? obj.isCorrectChar ? "text-green-500" : "text-red-500" : ""}>
+        {obj.char}
+      </ span>
+    )
   })
-  // }, [])
+
+  // focus on the input div on page load
+  useEffect(() => {
+    document.getElementById("__inputBox")?.focus()
+  }, [])
+
   return (
-    <div className="w-52">
-      <h3 className="font-bold">Check your typing speed</h3>
-
-      <span>
-        {`Ref Text: ${refText}`}
-      </span>
-
-      {/* <input id="_user-text" */}
-      {/*   className={`text-black border-2 border-black`} */}
-      {/*   onChange={(e) => { */}
-      {/*     handleInput(e.target.value) */}
-      {/*   }} */}
-      {/* > */}
-      {/* </input> */}
-
-      <div className="border-2 border-black min-h-9.5 mt-1.5" id="_user-text">
-        {
-          text.map((letter: Letter, index) => {
-            return <span className={letter.style ? "text-green-500" : "text-red-500"
-            } key={index}>{letter.char}</span>
-          })
-        }
+    <div>
+      <div>
+        <p>Input: {str}</p>
       </div>
+      <div>
+        <p>Chars: {charCount}</p>
+      </div>
+      <div
+        id="__inputBox"
+        className=""
+        contentEditable
+        onInput={handleInput} />
+      {
+        isDone &&
+        <div>
+          Good Job! You typed {charCount} letters in {speed / 1000}ms
+        </div>
+
+      }
     </div >
   )
 }
