@@ -7,7 +7,7 @@ interface Letter {
   index: number
 }
 
-const startText = "bob the fox jumped over the wall"
+const startText = "this is some short words to start"
 let statrtStringAsList = startText.split("").map((char, index) => {
   const statrtStringAsListItem: Letter = {
     char,
@@ -35,18 +35,21 @@ export default function TextBox() {
   function handleInput(e: React.FormEvent) {
     const index = e.currentTarget.textContent.length - 1
     index === 0 && performance.mark("start")
-    // this counts all the chars including backspaces and deleting letters, this might be changed
-    setCharCount(charCount + 1)
+    if (isDone) return
+
     // return when the user finish's the full text
-    if (index === startText.length) {
+    if (index === startText.length - 1) {
       performance.mark("end")
       setIsDone(true)
       getSpeed()
       return
-    } else if (index > startText.length) return
+    }
+
+    // this counts all the chars including backspaces and deleting letters, this might be changed
+    setCharCount(charCount + 1)
     const char = (e.nativeEvent as InputEvent).data
 
-    // handle backspace - as of now if the user hits a backspace it registers as a backspace and gos one back in the index,
+    // TODO handle backspace - as of now if the user hits a backspace it registers as a backspace and gos one back in the index,
     // but id dose not change the letter
 
     const letter: Letter = {
@@ -66,7 +69,7 @@ export default function TextBox() {
   const str = text.map((obj: Letter) => {
     return (
       // mark the chars as correct or not
-      // ERROR: find a better key and see why only the number 32 (the length of the start text) is throwing an error
+      // ERROR: find a better key and see why only the length of the start text is throwing an error
       <span key={obj.index}
         className={obj.isCorrectChar !== null ? obj.isCorrectChar ? "text-green-500" : "text-red-500" : ""}>
         {obj.char}
@@ -81,17 +84,21 @@ export default function TextBox() {
 
   return (
     <div>
+
       <div>
         <p>Input: {str}</p>
       </div>
+
       <div>
         <p>Chars: {charCount}</p>
       </div>
+
       <div
         id="__inputBox"
         className=""
         contentEditable
         onInput={handleInput} />
+
       {
         isDone &&
         <div>
