@@ -71,7 +71,7 @@ export default function TextBox() {
       // mark the chars as correct or not
       // ERROR: find a better key and see why only the length of the start text is throwing an error
       <span key={obj.index}
-        className={obj.isCorrectChar !== null ? obj.isCorrectChar ? "text-green-500" : "text-red-500" : ""}>
+        className={obj.isCorrectChar !== null ? obj.isCorrectChar ? "text-green-500" : "text-red-500 italic" : ""}>
         {obj.char}
       </ span>
     )
@@ -97,12 +97,13 @@ export default function TextBox() {
         id="__inputBox"
         className=""
         contentEditable
-        onInput={handleInput} />
+        onInput={handleInput}
+      />
 
       {
         isDone &&
         <div>
-          Good Job! You typed {charCount} letters in {speed / 1000}ms
+          Good Job! You typed {charCount} letters in {speed / 1000}s
         </div>
 
       }
